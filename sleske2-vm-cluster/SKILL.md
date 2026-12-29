@@ -239,6 +239,9 @@ The VM has no working outbound connectivity on its current network, most likely 
 **Same symptom, but DNS lookups from inside the VM are slow or fail.**
 This is the DNS prerequisite above, not the Docker/firewalld case: the host's own resolver is slow or unreachable, and the VM inherited it. Fix DNS on the host and recreate the VM.
 
+**Rancher returns a 404, even though it's confirmed up.**
+Browse (or `curl`) using the printed `https://<ip>.sslip.io/...` hostname, not the bare IP address (`https://<ip>/...` or `https://127.0.0.1:8443/...`). Traefik, the ingress controller, routes by the `Host` header in the request, and Rancher's ingress is only configured to match the sslip.io hostname — a request with any other Host value gets routed nowhere and comes back `404`. This applies with passt networking too: even though you connect to the host's own IP on port `8443`, still use the sslip.io name in the URL (just appending `:8443`), not the bare IP.
+
 **Need to inspect the running system directly.**
 SSH password login is disabled by design. Use the serial console instead, with the root password shown at boot:
 
